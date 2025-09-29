@@ -1,0 +1,474 @@
+/**
+ * JavaCC template file created by SF JavaCC plugin 1.5.28+ wizard for JavaCC 1.5.0+
+ */
+
+options
+{
+  static = true;
+}
+
+PARSER_BEGIN(CompiladorAula)
+
+public class CompiladorAula {
+
+
+  public static void main(String[] args) throws ParseException {
+        CompiladorAula parser = new CompiladorAula(System.in);
+
+        while (true) {
+            System.out.println("WELCOME TO THE WORLD");
+            System.out.print("Start new world ----- > ");
+
+            try {
+                parser.main();
+                System.out.println("Entering the world...");
+            } catch (ParseException e) {
+                // Extrair informações de token do ParseException
+                Token errorToken = e.currentToken != null ? e.currentToken.next : null;
+                String foundToken = errorToken != null ? errorToken.image : "EOF";
+                int line = errorToken != null ? errorToken.beginLine : 0;
+                int column = errorToken != null ? errorToken.beginColumn : 0;
+                
+                // Extrair tokens esperados do ParseException
+                StringBuilder expectedTokens = new StringBuilder();
+                if (e.expectedTokenSequences != null && e.tokenImage != null) {
+                    for (int i = 0; i < e.expectedTokenSequences.length && i < 3; i++) {
+                        if (i > 0) expectedTokens.append(", ");
+                        if (e.expectedTokenSequences[i].length > 0) {
+                            int tokenId = e.expectedTokenSequences[i][0];
+                            if (tokenId < e.tokenImage.length) {
+                                expectedTokens.append(e.tokenImage[tokenId].replace("\"", ""));
+                            }
+                        }
+                    }
+                }
+               
+                String errorMsg = e.getMessage().toLowerCase();
+                
+                // Cabeçalho comum com informações de token
+                System.out.println("\n💀 ERRO SINTÁTICO no mundo Minecraft!");
+                System.out.println("📍 Localização: Linha " + line + ", Coluna " + column);
+                System.out.println("🔍 Token encontrado: '" + foundToken + "'");
+                if (expectedTokens.length() > 0) {
+                    System.out.println("✅ Token(s) esperado(s): " + expectedTokens.toString());
+                }
+                
+                // Mensagens específicas por tipo de erro
+                if (errorMsg.contains("createworld")) {
+                    System.out.println("🌍 CONTEXTO: Você esqueceu de criar o mundo!");
+                    System.out.println("🔧 SOLUÇÃO: Use 'createworld <nome>' para começar sua aventura");
+                } else if (errorMsg.contains("overworld")) {
+                    System.out.println("🌎 CONTEXTO: Portal para o Overworld não encontrado!");
+                    System.out.println("🔧 SOLUÇÃO: Use 'overworld' para entrar na dimensão principal");
+                } else if (errorMsg.contains("bedrock")) {
+                    System.out.println("🗿 CONTEXTO: Bedrock não encontrado - mundo instável!");
+                    System.out.println("🔧 SOLUÇÃO: Termine seu código com 'bedrock' para estabilizar o mundo");
+                } else if (errorMsg.contains("pontovirgula") || errorMsg.contains(";")) {
+                    System.out.println("⚡ CONTEXTO: Comando incompleto - faltou terminar a linha!");
+                    System.out.println("🔧 SOLUÇÃO: Adicione ';' no final do comando");
+                } else if (errorMsg.contains("gamemode_creative") || errorMsg.contains("gamemode_survival")) {
+                    System.out.println("🎮 CONTEXTO: Modo de jogo inválido!");
+                    System.out.println("🔧 SOLUÇÃO: Use 'gamemode_creative' para abrir blocos condicionais");
+                } else if (errorMsg.contains("vinicius13")) {
+                    System.out.println("❓ CONTEXTO: Condição if mal formada!");
+                    System.out.println("🔧 SOLUÇÃO: Use 'vinicius13 <condição> gamemode_creative build'");
+                } else if (errorMsg.contains("parentes")) {
+                    System.out.println("🔧 CONTEXTO: Parênteses mal formados!");
+                    System.out.println("💡 SOLUÇÃO: Verifique se todos os '(' têm seus ')' correspondentes");
+                } else if (errorMsg.contains("string")) {
+                    System.out.println("📝 CONTEXTO: String mal formada!");
+                    System.out.println("💡 SOLUÇÃO: Use aspas simples: 'sua mensagem aqui'");
+                } else {
+                    System.out.println("❌ CONTEXTO: Sintaxe não reconhecida no mundo Minecraft!");
+                    System.out.println("📖 SOLUÇÃO: Consulte a documentação da linguagem");
+                }
+                
+				parser.ReInit(System.in);
+            } catch (TokenMgrError e) {
+                // Extrair informações de linha e coluna do TokenMgrError
+                String errorMsg = e.getMessage();
+                int line = 0, column = 0;
+                char foundChar = '?';
+                
+                // Extrair linha e coluna da mensagem do TokenMgrError
+                if (errorMsg.contains("line ") && errorMsg.contains("column ")) {
+                    try {
+                        String[] parts = errorMsg.split("line ")[1].split(",");
+                        line = Integer.parseInt(parts[0].trim());
+                        column = Integer.parseInt(parts[1].split("column ")[1].split("\\.")[0].trim());
+                    } catch (Exception ex) {
+                        // Se falhar, usar valores padrão
+                    }
+                }
+                
+                // Extrair caractere encontrado
+                if (errorMsg.contains("Encountered: '") && !errorMsg.contains("<EOF>")) {
+                    try {
+                        String charPart = errorMsg.split("Encountered: '")[1];
+                        if (charPart.length() > 0) {
+                            foundChar = charPart.charAt(0);
+                        }
+                    } catch (Exception ex) {
+                        // Se falhar, usar valor padrão
+                    }
+                }
+                
+                // Cabeçalho comum com informações de token
+                System.out.println("\n💀 ERRO LÉXICO no mundo Minecraft!");
+                System.out.println("📍 Localização: Linha " + line + ", Coluna " + column);
+                System.out.println("🔍 Caractere encontrado: '" + foundChar + "'");
+                System.out.println("✅ Esperado: caracteres válidos da linguagem Minecraft");
+                
+                if (errorMsg.contains("Lexical error")) {
+                    System.out.println("⚠️ CONTEXTO: Caractere não reconhecido no mundo Minecraft!");
+                    System.out.println("🔧 SOLUÇÃO: Use apenas letras, números, '_', operadores válidos");
+                    System.out.println("📋 OPERADORES: combine, -, *, /, <-, stronger, weaker, =, <>, etc.");
+                } else if (e.errorCode == TokenMgrError.LEXICAL_ERROR) {
+                    System.out.println("⚠️ CONTEXTO: Erro de análise lexical!");
+                    System.out.println("🔧 SOLUÇÃO: Verifique caracteres especiais ou encoding do arquivo");
+                } else {
+                    System.out.println("⚠️ CONTEXTO: Erro do analisador de tokens");
+                    System.out.println("📝 DETALHES: " + errorMsg);
+                }
+                
+                parser.ReInit(System.in);
+            } catch (Exception e) {
+                // Erros gerais com tema Minecraft
+                System.out.println("\n💀 VOCÊ MORREU!");
+                System.out.println("🔥 Causa da morte: " + e.getClass().getSimpleName());
+                
+                if (e instanceof NullPointerException) {
+                    System.out.println("⚡ Você tentou usar uma variável que não existe (como tentar usar um item vazio)");
+                } else if (e instanceof NumberFormatException) {
+                    System.out.println("🔢 Número inválido detectado - verifique seus valores numéricos");
+                } else if (e instanceof ArrayIndexOutOfBoundsException) {
+                    System.out.println("📦 Você tentou acessar um slot do inventário que não existe");
+                } else {
+                    System.out.println("🪓 Erro inesperado durante a execução: " + e.getMessage());
+                }
+                
+                System.out.println("🔄 Respawnando...");
+                parser.ReInit(System.in);
+            } catch (Error e) {
+                // Erros fatais
+                System.out.println("\n💀 VOCÊ CAIU NO VOID!");
+                System.out.println("🌑 Erro fatal do sistema - mundo corrompido!");
+                
+                if (e instanceof StackOverflowError) {
+                    System.out.println("📚 Stack overflow - recursão infinita detectada (como um loop de redstone infinito)");
+                } else if (e instanceof OutOfMemoryError) {
+                    System.out.println("💾 Memória esgotada - muito processamento (como muitos TNTs explodindo)");
+                } else {
+                    System.out.println("⚠️ Erro crítico: " + e.getMessage());
+                }
+                
+                System.out.println("🔴 Saindo do jogo...");
+                break;
+            }
+        }
+    }
+}
+
+PARSER_END(CompiladorAula)
+
+SKIP :
+{
+  " "
+| "\r"
+| "\t"
+| "\n"
+}
+
+TOKEN : /*PALAVRAS RESERVADAS */
+{
+  < CREATEWORLD    : "createworld"                        >
+| < OVERWORLD      : "overworld"                          >
+| < BEDROCK        : "bedrock"                            >
+| < TIPOINTEIRO    : "pedra"                              >
+| < TIPOFLUTUANTE  : "agua"                               >
+| < TIPOTEXTO      : "placa"                              >
+| < TIPOBINARIO    : "redstone"                           >
+| < IF             : "vinicius13"                         >
+| < THEN           : "build"                              >
+| < ELSE           : "monark"                             >
+| < TRUE           : "tocha_acessa"                       >
+| < FALSE          : "tocha_apagada"                      >
+| < PRINTF         : "chat"                               >
+| < CONTINUE       : "isolaaados"                         >
+| < AND            : "repetidor"                          >
+| < OR             : "or"                                 >
+| < NOT            : "tocha_invertida"                    >
+| < ABRIRELSE      : "acordaaaa_gente"                    >
+| < FECHARELSE     : "ja_tamo_na_ditadura"                >
+| < ABRIRIF        : "gamemode_creative"                  >
+| < FECHARIF       : "gamemode_survival"                  >
+| < WHILE          : "em_busca_da_casa_automatica"        >
+| < ABRIRWHILE     : "farm_de_ferro"                      >
+| < FECHARWHILE    : "farm_de_cana_de_acucar"             >
+| < BREAK          : "kill"                               >
+| < FOR            : "intro_do_venom_extreme"             >
+| < ABRIRFOR       : "portal_do_aether"                   >
+| < FECHARFOR      : "portal_do_nether"                   >
+} 
+
+TOKEN : /*OPERADORES*/
+{
+	< SOMA: "combine"          >
+|	< SUBTRACAO: "-"           >
+|	< MULTIPLICACAO: "*"       >
+|	< DIVISAO: "/"             >	
+|	< ATRIBUICAO: "<-"         >
+|	< MAIOR: "stronger"        >
+|	< MENOR: "weaker"          >
+|	< MENOR_IGUAL: "<="        >
+|	< MAIOR_IGUAL: ">="        >
+|	< DIFERENTE: "<>"          > 
+|	< IGUAL: "="               >
+}
+
+TOKEN :
+{
+  < DECIMAL            : (< DIGITO >)+ ( "." (<DIGITO>)+ )?                                  >
+| < DIGITO             : [ "0"-"9" ]                                                         >
+| < ID                 : ["a" - "z" , "A" - "Z"](["a" - "z" , "A" - "Z" , "0" - "9", "_"])*  > 
+| < LETRA              : ["A" - "Z" ] | ["a" - "z"]                                          >
+| < PONTOVIRGULA       : ";"                                                                 >
+| < VIRGULA            : ","                                                                 >
+| < STRING             : "'" (~["'"])* "'"                                                   >
+| < PARENTES_ESQUERDA  : "("                                                                 >
+| < PARENTES_DIREITA   : ")"                                                                 >
+| < DELIMITAR_VARCHAR  : "'"                                                                 > 
+}
+
+/* ---------------------------------------------------- START BLOCO PRINCIPAL ---------------------------------------------------------------------------------*/
+void main() : {}
+{
+  <CREATEWORLD> <ID> <PONTOVIRGULA> 
+  bloco()
+}
+
+void bloco() : { }
+{
+  <OVERWORLD>
+  (declaracaoVariavel())* 
+  (comando())* 
+  <BEDROCK>
+}
+
+/* ---------------------------------------------------- END BLOCO PRINCIPAL ---------------------------------------------------------------------------------*/
+
+void comando() : {} 
+{
+  atribuicao()
+ | ifStmt()
+ | whileLoop()
+ | forLoop() 
+ | breakStmt()
+ | printStmt()
+ | continueStmt()
+}
+
+/* ---------------------------------------------------- START BLOCO WHILE ---------------------------------------------------------------------------------*/
+void whileLoop() : {}
+{
+  <WHILE> expressaoBooleana()
+  <ABRIRWHILE> blocoWhile() <FECHARWHILE>
+}
+
+void blocoWhile() : {} { ( declaracaoVariavel() |comando())+ }
+
+void breakStmt() : {}
+{
+  <BREAK> <PONTOVIRGULA>
+}
+
+/* ---------------------------------------------------- END BLOCO WHILE ---------------------------------------------------------------------------------*/
+
+void continueStmt() : {} { <CONTINUE> <PONTOVIRGULA> }
+
+/* ---------------------------------------------------- START BLOCO FOR ---------------------------------------------------------------------------------*/
+void forLoop() : {}
+{
+  <FOR> <PARENTES_ESQUERDA>
+  forInitOpt() <PONTOVIRGULA>
+  forCondOpt() <PONTOVIRGULA>
+  forUpdateOpt()
+  <PARENTES_DIREITA>
+  <ABRIRFOR> blocoFor() <FECHARFOR>
+}
+
+void blocoFor() : {} { ( declaracaoVariavel() |comando())+ }
+
+void forInitOpt()   : {} { ( forInit() )? }
+void forCondOpt()   : {} { ( expressaoBooleana() )? }
+void forUpdateOpt() : {} { ( atribuicaoFor() ( <VIRGULA> atribuicaoFor() )* )? }
+
+void forInit() : {}
+{
+    tipoDado() listaDeclaracoes()
+  | atribuicaoFor()
+}
+
+void atribuicaoFor() : {}
+{
+  <ID> <ATRIBUICAO> expressao()
+}
+
+/* ---------------------------------------------------- END BLOCO FOR ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START ESTRUTURA DE CONTROLE ---------------------------------------------------------------------------------*/
+void ifStmt() : {}
+{
+  <IF> expressaoBooleana()
+  <ABRIRIF> <THEN>
+  blocoIf()
+  <FECHARIF>
+  ( elseClause() )?
+}
+
+void elseClause() : {}
+{
+  <ELSE> <ABRIRELSE>
+  blocoElse()
+  <FECHARELSE>
+}
+
+void blocoIf()   : {} { ( declaracaoVariavel() | comando())+ }
+void blocoElse() : {} { ( declaracaoVariavel()  | comando())+ }
+
+/* ---------------------------------------------------- END ESTRUTURA DE CONTROLE ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START ATRIBUIÇÃO ---------------------------------------------------------------------------------*/
+void atribuicao() : {}
+{
+  <ID> <ATRIBUICAO> expressaoGeral() <PONTOVIRGULA>
+}
+/* ---------------------------------------------------- END ATRIBUIÇÃO ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START PRINTF ---------------------------------------------------------------------------------*/
+void printStmt() : {}
+{
+  <PRINTF> <PARENTES_ESQUERDA> <STRING> <PARENTES_DIREITA> <PONTOVIRGULA>
+}
+
+/* ---------------------------------------------------- END PRINTF ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START CONTROLE DE EXPRESSÕES ---------------------------------------------------------------------------------*/
+void expressaoGeral() : {}
+{
+    expressaoTexto()
+  | LOOKAHEAD( <TRUE> | <FALSE> | <NOT> )
+      expressaoBooleana()
+  | LOOKAHEAD( <PARENTES_ESQUERDA> expressao() tipoCondicao() )
+      expressaoBooleana()
+  | LOOKAHEAD( expressao() tipoCondicao() )
+      expressaoBooleana()
+  | LOOKAHEAD( <PARENTES_ESQUERDA> expressaoBooleana() <PARENTES_DIREITA> )
+      expressaoBooleana()
+  | LOOKAHEAD( <ID> ( <AND> | <OR> ) )
+      expressaoBooleana()
+  | LOOKAHEAD( <ID> ( <PONTOVIRGULA> | <PARENTES_DIREITA> ) )
+      expressaoBooleana()
+  | expressao()
+}
+
+/* ---------------------------------------------------- END CONTROLE DE EXPRESSÕES ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START EXPRESSAO NÚMERICA ---------------------------------------------------------------------------------*/
+
+void expressao() : {}
+{
+  termoNumerico() ( ( <SOMA> | <SUBTRACAO> ) termoNumerico() )*
+}
+
+void termoNumerico() : {}
+{
+  fatorNumerico() ( ( <MULTIPLICACAO> | <DIVISAO> ) fatorNumerico() )*
+}
+
+void fatorNumerico() : {}
+{
+  <ID> | <DECIMAL> | <PARENTES_ESQUERDA> expressao() <PARENTES_DIREITA>
+}
+
+/* ---------------------------------------------------- END EXPRESSAO NUMÉRICA ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START EXPRESSAO TEXTO ---------------------------------------------------------------------------------*/
+
+void expressaoTexto() : {}
+{
+  < STRING > 
+}
+/* ---------------------------------------------------- END EXPRESSAO TEXTO ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START EXPRESSAO BOOLEANA ---------------------------------------------------------------------------------*/
+
+void expressaoBooleana() : {}
+{
+  termoBooleano() ( <OR> termoBooleano() )*
+}
+
+void termoBooleano() : {}
+{
+  fatorBooleano() ( <AND> fatorBooleano() )*
+}
+
+void fatorBooleano() : {}
+{
+    <TRUE>
+  | <FALSE>
+  | <NOT> fatorBooleano()
+  | LOOKAHEAD( <PARENTES_ESQUERDA> expressaoBooleana() <PARENTES_DIREITA> )
+    <PARENTES_ESQUERDA> expressaoBooleana() <PARENTES_DIREITA>
+  | LOOKAHEAD( <PARENTES_ESQUERDA> expressao() tipoCondicao() expressao() <PARENTES_DIREITA> )
+    <PARENTES_ESQUERDA> expressao() tipoCondicao() expressao() <PARENTES_DIREITA>
+  | LOOKAHEAD( <PARENTES_ESQUERDA> )
+    comparacaoNumerica()
+  | LOOKAHEAD( <ID> tipoCondicao() )        comparacaoNumerica()
+  | LOOKAHEAD( <DECIMAL> tipoCondicao() )   comparacaoNumerica()
+  | LOOKAHEAD( <ID> ( <AND> | <OR> | <PARENTES_DIREITA> | <PONTOVIRGULA> | <ABRIRIF> | <ABRIRWHILE> ) )
+    <ID>
+}
+
+/* ---------------------------------------------------- END EXPRESSAO BOOLEANA ---------------------------------------------------------------------------------*/
+
+void comparacaoNumerica() : {}
+{
+  expressao() tipoCondicao() expressao()
+}
+
+/* ---------------------------------------------------- START DECLARACAO VARIAVEL ---------------------------------------------------------------------------------*/
+
+void declaracaoVariavel() : {}
+{
+  tipoDado() listaDeclaracoes() <PONTOVIRGULA>
+}
+
+void listaDeclaracoes() : {}
+{
+  declaracaoUnica() ( <VIRGULA> declaracaoUnica() )*
+}
+
+void declaracaoUnica() : {}
+{
+  <ID> ( <ATRIBUICAO>  expressaoGeral() )?
+}
+
+/* ---------------------------------------------------- END DECLARACAO VARIAVEL ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- START TIPOS DE DADOS---------------------------------------------------------------------------------*/
+
+void tipoDado() : {} 
+{
+  < TIPOINTEIRO > | <  TIPOBINARIO > | < TIPOTEXTO > | < TIPOFLUTUANTE >
+}
+/* ---------------------------------------------------- END TIPOS DE DADOS ---------------------------------------------------------------------------------*/
+
+/* ---------------------------------------------------- STAR TIPO DE CONDIÇÃO ---------------------------------------------------------------------------------*/
+
+void tipoCondicao() : {} 
+{
+  <MAIOR> | <MENOR> | <MAIOR_IGUAL> | <MENOR_IGUAL> | <IGUAL> | <DIFERENTE> 
+}
+
+/* ---------------------------------------------------- STAR TIPO DE CONDIÇÃO ---------------------------------------------------------------------------------*/

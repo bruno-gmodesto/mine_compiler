@@ -1,0 +1,5 @@
+criarmundo TesteBasico;
+mundoaberto
+pedra x;
+x <- 10;
+rochamae
